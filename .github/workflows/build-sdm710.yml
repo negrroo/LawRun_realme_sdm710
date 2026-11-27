@@ -15,6 +15,7 @@ jobs:
           sudo mkdir -p /home/negrroo/Kernel
           sudo chown -R $USER /home/negrroo
           git clone --depth 1 -b next https://github.com/negrroo/KernelSU-Next /home/negrroo/Kernel/KernelSU
+          echo 'ccflags-y += -std=gnu99' >> /home/negrroo/Kernel/KernelSU/kernel/Makefile
           ls /home/negrroo/Kernel/KernelSU/kernel | head -5
           test -f drivers/kernelsu/Kconfig && echo symlink-ok
       - name: Toolchain
