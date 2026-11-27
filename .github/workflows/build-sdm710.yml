@@ -1,0 +1,36 @@
+name: Build sdm710 kernel
+on:
+  push:
+    branches: [next-4.9.337-donors]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: KernelSU (drivers/kernelsu -> ../KernelSU/kernel)
+        run: |
+          git clone --depth 1 -b next https://github.com/negrroo/KernelSU-Next drivers/KernelSU
+          ls drivers/KernelSU/kernel | head -5
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi bc bison flex libssl-dev libelf-dev zip python3 ccache
+      - name: Build
+        run: |
+          export ARCH=arm64 SUBARCH=arm64
+          export CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+          export KBUILD_BUILD_USER=negrroo KBUILD_BUILD_HOST=lawrun
+          make O=out LawRun_defconfig
+          scripts/config --file out/.config -d CC_WERROR
+          yes '' | make O=out oldconfig
+          make O=out -j$(nproc) KCFLAGS='-w -Wno-error' Image.gz-dtb 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
+          ls -la out/arch/arm64/boot/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LawRun-sdm710-Image.gz-dtb
+          path: |
+            out/arch/arm64/boot/Image.gz-dtb
+            build.log
