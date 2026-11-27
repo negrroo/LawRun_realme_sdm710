@@ -1,7 +1,7 @@
 name: Build sdm710 kernel
 on:
   push:
-    branches: [next-4.9.337-donors]
+    branches: [next-4.9.337-donors, perf-sdm845-port]
   workflow_dispatch:
 jobs:
   build:
