@@ -60,6 +60,9 @@ struct anon_vma {
 	/* Count of VMAs whose ->anon_vma pointer points to this object. */
 	unsigned long num_active_vmas;
 
+	/* Realme: reused-anon_vma degree for anon_vma_clone_oppo() */
+	unsigned degree;
+
 	struct anon_vma *parent;	/* Parent of this anon_vma */
 
 	/*
