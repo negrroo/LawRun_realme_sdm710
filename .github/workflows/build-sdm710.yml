@@ -12,8 +12,10 @@ jobs:
           fetch-depth: 1
       - name: KernelSU (drivers/kernelsu -> ../KernelSU/kernel)
         run: |
-          git clone --depth 1 -b next https://github.com/negrroo/KernelSU-Next KernelSU
-          ls KernelSU/kernel | head -5
+          sudo mkdir -p /home/negrroo/Kernel
+          sudo chown -R $USER /home/negrroo
+          git clone --depth 1 -b next https://github.com/negrroo/KernelSU-Next /home/negrroo/Kernel/KernelSU
+          ls /home/negrroo/Kernel/KernelSU/kernel | head -5
           test -f drivers/kernelsu/Kconfig && echo symlink-ok
       - name: Toolchain
         run: |
