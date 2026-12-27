@@ -21,18 +21,18 @@ jobs:
           rm -f drivers/kernelsu && ln -sfn ../KernelSU/kernel drivers/kernelsu
           test -f drivers/kernelsu/Kconfig
           sudo apt-get update -q
-          sudo apt-get install -y clang-14 lld-14 llvm-14 gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi bc bison flex libssl-dev libelf-dev
+          sudo apt-get install -y gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi bc bison flex libssl-dev libelf-dev zip
       - name: Build
         shell: bash
         run: |
           export ARCH=arm64 SUBARCH=arm64 KBUILD_BUILD_USER=negrroo KBUILD_BUILD_HOST=lawrun
-          build=(make O=out CC=clang-14 LD=ld.lld-14 AR=llvm-ar-14 NM=llvm-nm-14 OBJCOPY=llvm-objcopy-14 OBJDUMP=llvm-objdump-14 STRIP=llvm-strip-14 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-)
+          build=(make O=out CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-)
           "${build[@]}" LawRun_defconfig
           scripts/config --file out/.config -d CC_WERROR
           scripts/config --file out/.config --set-str LOCALVERSION "~LawRun*cicheck*!!negrroo!!"
           scripts/config --file out/.config -d LOCALVERSION_AUTO
           "${build[@]}" olddefconfig
-          "${build[@]}" -j$(nproc) KCFLAGS='-w -Wno-error' Image.gz dtbs 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
+          "${build[@]}" -j$(nproc) KCFLAGS='-w -Wno-error' Image.gz-dtb 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
           ls -la out/arch/arm64/boot/
       - uses: actions/upload-artifact@v4
         if: always()
