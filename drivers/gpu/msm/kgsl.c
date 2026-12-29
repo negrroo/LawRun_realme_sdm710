@@ -339,6 +339,7 @@ kgsl_mem_entry_destroy(struct kref *kref)
 	switch (memtype) {
 	case KGSL_MEM_ENTRY_ION:
 		kgsl_destroy_ion(entry->priv_data);
+		entry->priv_data = NULL;
 		break;
 	default:
 		break;
@@ -2495,6 +2496,7 @@ long kgsl_ioctl_gpuobj_import(struct kgsl_device_private *dev_priv,
 unmap:
 	if (kgsl_memdesc_usermem_type(&entry->memdesc) == KGSL_MEM_ENTRY_ION) {
 		kgsl_destroy_ion(entry->priv_data);
+		entry->priv_data = NULL;
 		entry->memdesc.sgt = NULL;
 	}
 
@@ -2802,6 +2804,7 @@ error_attach:
 	switch (kgsl_memdesc_usermem_type(&entry->memdesc)) {
 	case KGSL_MEM_ENTRY_ION:
 		kgsl_destroy_ion(entry->priv_data);
+		entry->priv_data = NULL;
 		entry->memdesc.sgt = NULL;
 		break;
 	default:
@@ -5104,7 +5107,7 @@ static int __init kgsl_core_init(void)
 	INIT_LIST_HEAD(&kgsl_driver.pagetable_list);
 
 	kgsl_driver.workqueue = alloc_workqueue("kgsl-workqueue",
-		WQ_UNBOUND | WQ_MEM_RECLAIM | WQ_SYSFS, 0);
+		WQ_HIGHPRI | WQ_UNBOUND | WQ_MEM_RECLAIM | WQ_SYSFS, 0);
 
 	kgsl_driver.mem_workqueue = alloc_workqueue("kgsl-mementry",
 		WQ_UNBOUND | WQ_MEM_RECLAIM, 0);
